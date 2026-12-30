@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ゆらG</string>
+
+    <string name="notice_title">ご使用の前に</string>
+    <string name="notice_body">設定と調整は停車中に行ってください。走行中は画面を注視しないでください</string>
+    <string name="notice_ok">わかりました</string>
+
+    <string name="no_accelerometer">この端末には加速度センサーがないため、ゆらGを使えません。</string>
+
+    <string name="resume_title">前回の調整値があります</string>
+    <string name="resume_checking">端末の向きを確認しています…</string>
+    <string name="resume_ok">端末の向きは前回とほぼ同じです(差 %1$.1f度)。</string>
+    <string name="resume_tilted">端末の向きが前回から%1$.1f度ずれています。停車中に再調整してください。</string>
+    <string name="resume_use">前回の値を使う</string>
+    <string name="recalibrate">再調整</string>
+
+    <string name="calibration_title">調整</string>
+    <string name="calibration_body">端末をスタンドに固定し、平坦な場所に停車してください。画面は車の後ろ側(乗員側)に向けます。調整中は端末に触れないでください。</string>
+    <string name="calibration_measuring">計測中です。端末に触れないでください</string>
+    <string name="calibration_unstable">揺れが大きいため調整できませんでした。停車していることを確かめ、やり直してください。</string>
+    <string name="calibration_bad_gravity">重力を正しく測れませんでした。端末を固定し、やり直してください。</string>
+    <string name="calibration_start">調整を始める</string>
+    <string name="calibration_retry">やり直す</string>
+    <string name="cancel">キャンセル</string>
+
+    <string name="comfort_smooth">なめらか</string>
+    <string name="comfort_caution">やや強い</string>
+    <string name="comfort_strong">強い</string>
+    <string name="g_value">%1$.2f</string>
+    <string name="g_unit">G</string>
+    <string name="peaks_title">体が振られた最大値(G)</string>
+    <string name="peak_front">前</string>
+    <string name="peak_back">後</string>
+    <string name="peak_left">左</string>
+    <string name="peak_right">右</string>
+    <string name="forward_provisional">前方向: 仮</string>
+    <string name="forward_provisional_no_gyro">前方向: 仮(ジャイロなし)</string>
+    <string name="forward_confirmed">前方向: 確定</string>
+    <string name="mount_shifted">端末がずれた可能性があります。停車して再調整してください</string>
+    <string name="reset_peaks">最大値リセット</string>
+    <string name="settings">設定</string>
+
+    <string name="setting_caution">しきい値1(緑→黄)</string>
+    <string name="setting_strong">しきい値2(黄→赤)</string>
+    <string name="setting_cutoff">表示のなめらかさ</string>
+    <string name="setting_cutoff_hint">数字が小さいほど、点の動きがなめらかになります</string>
+    <string name="setting_g">%1$.2fG</string>
+    <string name="setting_hz">%1$dHz</string>
+    <string name="decrease">%1$sを下げる</string>
+    <string name="increase">%1$sを上げる</string>
+    <string name="restore_defaults">初期値に戻す</string>
+    <string name="back">戻る</string>
+</resources>
