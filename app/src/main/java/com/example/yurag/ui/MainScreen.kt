@@ -34,6 +34,7 @@ private val Tabular = TextStyle(fontFeatureSettings = "tnum")
 fun MainScreen(
     frame: () -> MeterFrame,
     thresholds: Thresholds,
+    fullScaleCentiG: Int,
     forwardConfirmed: Boolean,
     hasGyroscope: Boolean,
     onRecalibrate: () -> Unit,
@@ -44,6 +45,7 @@ fun MainScreen(
         GMeter(
             frame,
             thresholds,
+            fullScaleCentiG,
             Modifier
                 .fillMaxHeight()
                 .aspectRatio(1f, matchHeightConstraintsFirst = true),

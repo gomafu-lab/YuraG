@@ -17,19 +17,24 @@ import com.example.yurag.core.Comfort
 import com.example.yurag.core.GPoint
 import com.example.yurag.core.MeterEngine
 import com.example.yurag.core.MeterFrame
+import com.example.yurag.core.MeterScale
 import com.example.yurag.core.Thresholds
+import java.util.Locale
 import kotlin.math.sqrt
-
-/** 外周のG */
-private const val FULL_SCALE_G = 0.5
-private const val RING_COUNT = 5
 
 /**
  * 円メーター。[frame] は描画のときだけ読むので、
  * センサー値が変わっても再描画だけで済み、再コンポーズは起きない。
  */
 @Composable
-fun GMeter(frame: () -> MeterFrame, thresholds: Thresholds, modifier: Modifier = Modifier) {
+fun GMeter(
+    frame: () -> MeterFrame,
+    thresholds: Thresholds,
+    fullScaleCentiG: Int,
+    modifier: Modifier = Modifier,
+) {
+    val fullScaleG = fullScaleCentiG / 100.0
+    val gridRings = MeterScale.gridRings(fullScaleCentiG)
     val measurer = rememberTextMeasurer()
     val gridColor = MaterialTheme.colorScheme.outline
     val labelStyle = TextStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
@@ -42,43 +47,44 @@ fun GMeter(frame: () -> MeterFrame, thresholds: Thresholds, modifier: Modifier =
         val radius = size.minDimension / 2 - dotRadius
         if (radius <= 0f) return@Canvas
 
-        fun ringRadius(g: Double) = (g / FULL_SCALE_G).toFloat() * radius
+        fun ringRadius(g: Double) = (g / fullScaleG).toFloat() * radius
         fun position(p: GPoint): Offset {
-            val scale = if (p.total > FULL_SCALE_G) FULL_SCALE_G / p.total else 1.0
-            return Offset(
-                center.x + ringRadius(p.x * scale),
-                center.y - ringRadius(p.y * scale),
-            )
+            val limited = p.limitedTo(fullScaleG)
+            return Offset(center.x + ringRadius(limited.x), center.y - ringRadius(limited.y))
         }
 
         // 目盛り
         val thin = 1.dp.toPx()
         val grid = gridColor.copy(alpha = 0.6f)
-        for (i in 1 until RING_COUNT) {
-            drawCircle(grid, radius * i / RING_COUNT, style = Stroke(thin))
+        for (ring in gridRings) {
+            drawCircle(grid, ringRadius(ring / 100.0), style = Stroke(thin))
         }
         val dx = Offset(radius, 0f)
         val dy = Offset(0f, radius)
         drawLine(grid, center - dx, center + dx, thin)
         drawLine(grid, center - dy, center + dy, thin)
 
-        // しきい値
-        val thresholdStroke = Stroke(1.5.dp.toPx())
-        drawCircle(
-            Comfort.CAUTION.color.copy(alpha = 0.7f), ringRadius(thresholds.cautionG),
-            style = thresholdStroke,
-        )
-        drawCircle(
-            Comfort.STRONG.color.copy(alpha = 0.7f), ringRadius(thresholds.strongG),
-            style = thresholdStroke,
-        )
+        // しきい値(外周より外なら描かない)
+        for ((g, comfort) in listOf(
+            thresholds.cautionG to Comfort.CAUTION,
+            thresholds.strongG to Comfort.STRONG,
+        )) {
+            if (g < fullScaleG) {
+                drawCircle(
+                    comfort.color.copy(alpha = 0.7f), ringRadius(g),
+                    style = Stroke(1.5.dp.toPx()),
+                )
+            }
+        }
 
         // 外周
         drawCircle(f.comfort.color, radius, style = Stroke(rimWidth))
 
-        for (i in 1 until RING_COUNT) {
-            val label = measurer.measure("0.$i", labelStyle)
-            val d = radius * i / RING_COUNT / sqrt(2f)
+        // 目盛りの値。外周の値は円のすぐ外に置く
+        for (ring in gridRings + fullScaleCentiG) {
+            val label = measurer.measure(ringLabel(ring), labelStyle)
+            val gap = if (ring == fullScaleCentiG) rimWidth / 2 else 0f
+            val d = ringRadius(ring / 100.0) / sqrt(2f) + gap
             drawText(label, topLeft = center + Offset(d + 2.dp.toPx(), d))
         }
 
@@ -100,3 +106,6 @@ fun GMeter(frame: () -> MeterFrame, thresholds: Thresholds, modifier: Modifier =
         drawCircle(Color.White, dotRadius, dot, style = Stroke(2.dp.toPx()))
     }
 }
+
+private fun ringLabel(centiG: Int) =
+    if (centiG % 10 == 0) "0.${centiG / 10}" else String.format(Locale.ROOT, "0.%02d", centiG)

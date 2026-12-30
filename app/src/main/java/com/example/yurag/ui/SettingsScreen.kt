@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.yurag.R
 import com.example.yurag.core.Comfort
+import com.example.yurag.core.MeterScale
 import com.example.yurag.core.Thresholds
 import com.example.yurag.data.MeterSettings
 import kotlin.math.roundToInt
@@ -56,14 +57,22 @@ fun SettingsScreen(
                 Modifier.width(140.dp),
             )
         }
-        ThresholdRow(
+        GRow(
+            label = stringResource(R.string.setting_full_scale),
+            value = settings.fullScaleCentiG,
+            range = MeterScale.RANGE,
+            step = MeterScale.STEP,
+            color = MaterialTheme.colorScheme.primary,
+            onChange = { onChange(settings.copy(fullScaleCentiG = MeterScale.of(it))) },
+        )
+        GRow(
             label = stringResource(R.string.setting_caution),
             value = thresholds.cautionCentiG,
             range = Thresholds.CAUTION_RANGE,
             color = Comfort.CAUTION.color,
             onChange = { onChange(settings.copy(thresholds = thresholds.withCaution(it))) },
         )
-        ThresholdRow(
+        GRow(
             label = stringResource(R.string.setting_strong),
             value = thresholds.strongCentiG,
             range = Thresholds.STRONG_RANGE,
@@ -102,12 +111,13 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ThresholdRow(
+private fun GRow(
     label: String,
     value: Int,
     range: IntRange,
     color: Color,
     onChange: (Int) -> Unit,
+    step: Int = 1,
 ) = Column {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -125,7 +135,7 @@ private fun ThresholdRow(
         val increase = stringResource(R.string.increase, label)
         LargeButton(
             text = "−",
-            onClick = { onChange(value - 1) },
+            onClick = { onChange(value - step) },
             modifier = Modifier
                 .width(64.dp)
                 .semantics { contentDescription = decrease },
@@ -142,7 +152,7 @@ private fun ThresholdRow(
         )
         LargeButton(
             text = "+",
-            onClick = { onChange(value + 1) },
+            onClick = { onChange(value + step) },
             modifier = Modifier
                 .width(64.dp)
                 .semantics { contentDescription = increase },

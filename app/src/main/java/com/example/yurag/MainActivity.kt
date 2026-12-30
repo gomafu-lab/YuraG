@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
             Screen.MAIN -> MainScreen(
                 frame = { vm.frame },
                 thresholds = vm.settings.thresholds,
+                fullScaleCentiG = vm.settings.fullScaleCentiG,
                 forwardConfirmed = vm.forwardConfirmed,
                 hasGyroscope = vm.hasGyroscope,
                 onRecalibrate = vm::openCalibration,

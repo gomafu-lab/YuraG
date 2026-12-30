@@ -41,6 +41,7 @@
     <string name="reset_peaks">最大値リセット</string>
     <string name="settings">設定</string>
 
+    <string name="setting_full_scale">円の最大値(外周のG)</string>
     <string name="setting_caution">しきい値1(緑→黄)</string>
     <string name="setting_strong">しきい値2(黄→赤)</string>
     <string name="setting_cutoff">表示のなめらかさ</string>

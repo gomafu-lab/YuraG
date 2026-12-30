@@ -6,6 +6,10 @@ import kotlin.math.hypot
 data class GPoint(val x: Double, val y: Double) {
     val total: Double get() = hypot(x, y)
 
+    /** 向きを保ったまま、大きさを [maxG] までに抑える。 */
+    fun limitedTo(maxG: Double): GPoint =
+        if (total <= maxG) this else GPoint(x * maxG / total, y * maxG / total)
+
     companion object {
         val ZERO = GPoint(0.0, 0.0)
     }

@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.yurag.core.Calibration
 import com.example.yurag.core.Calibrator
+import com.example.yurag.core.MeterScale
 import com.example.yurag.core.Thresholds
 import com.example.yurag.core.Vec3
 import java.io.IOException
@@ -22,6 +23,8 @@ import kotlinx.coroutines.flow.first
 data class MeterSettings(
     val thresholds: Thresholds = Thresholds.DEFAULT,
     val cutoffHz: Int = DEFAULT_CUTOFF_HZ,
+    /** 円の外周が表すG(0.01G単位) */
+    val fullScaleCentiG: Int = MeterScale.DEFAULT,
 ) {
     companion object {
         val CUTOFF_OPTIONS = listOf(1, 3, 5)
@@ -56,6 +59,7 @@ class SettingsStore(context: Context) {
                 ),
                 cutoffHz = p[CUTOFF]?.takeIf { it in MeterSettings.CUTOFF_OPTIONS }
                     ?: MeterSettings.DEFAULT_CUTOFF_HZ,
+                fullScaleCentiG = MeterScale.of(p[FULL_SCALE] ?: MeterScale.DEFAULT),
             ),
             calibration = readCalibration(p),
             noticeShown = p[NOTICE_SHOWN] ?: false,
@@ -66,6 +70,7 @@ class SettingsStore(context: Context) {
         it[CAUTION] = settings.thresholds.cautionCentiG
         it[STRONG] = settings.thresholds.strongCentiG
         it[CUTOFF] = settings.cutoffHz
+        it[FULL_SCALE] = settings.fullScaleCentiG
     }
 
     suspend fun saveCalibration(calibration: Calibration) = save {
@@ -116,6 +121,7 @@ class SettingsStore(context: Context) {
         val CAUTION = intPreferencesKey("threshold_caution_centi_g")
         val STRONG = intPreferencesKey("threshold_strong_centi_g")
         val CUTOFF = intPreferencesKey("cutoff_hz")
+        val FULL_SCALE = intPreferencesKey("full_scale_centi_g")
         val NOTICE_SHOWN = booleanPreferencesKey("notice_shown")
     }
 }
