@@ -73,7 +73,7 @@ class MeterEngine(calibration: Calibration, var thresholds: Thresholds, cutoffHz
         peaks = peaks.include(point)
         return MeterFrame(
             point = point,
-            comfort = judge.update(point.total, thresholds),
+            comfort = judge.update(point.total, thresholds, timestampNs),
             peaks = peaks,
             trail = trail.toList(),
             mountShifted = shiftDetector.update(a, timestampNs),

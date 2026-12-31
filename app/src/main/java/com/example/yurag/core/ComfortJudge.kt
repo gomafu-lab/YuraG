@@ -41,24 +41,38 @@ class Thresholds private constructor(val cautionCentiG: Int, val strongCentiG: I
     }
 }
 
-/** 合成Gから状態を決める。上がるときは即時、下がるときは余裕を持たせる。 */
+/**
+ * 合成Gから状態を決める。上がるときは即時に切り替える。
+ * 下がるときは、余裕を持たせた値を [HOLD_NS] の間下回り続けてから切り替える。
+ * 画面全体の色が変わるので、短い間隔で点滅させないため。
+ */
 class ComfortJudge {
     var state = Comfort.SMOOTH
         private set
 
-    fun update(totalG: Double, t: Thresholds): Comfort {
+    private var belowSinceNs: Long? = null
+
+    fun update(totalG: Double, t: Thresholds, timestampNs: Long): Comfort {
         val rising = level(totalG, t, 0)
         val falling = level(totalG, t, HYSTERESIS)
-        state = when {
-            rising > state -> rising
-            falling < state -> falling
-            else -> state
+        if (rising > state) {
+            state = rising
+            belowSinceNs = null
+        } else if (falling < state) {
+            val since = belowSinceNs ?: timestampNs.also { belowSinceNs = it }
+            if (timestampNs - since >= HOLD_NS) {
+                state = falling
+                belowSinceNs = null
+            }
+        } else {
+            belowSinceNs = null
         }
         return state
     }
 
     fun reset() {
         state = Comfort.SMOOTH
+        belowSinceNs = null
     }
 
     private fun level(g: Double, t: Thresholds, marginCentiG: Int) = when {
@@ -67,7 +81,8 @@ class ComfortJudge {
         else -> Comfort.SMOOTH
     }
 
-    private companion object {
-        const val HYSTERESIS = 2
+    companion object {
+        const val HOLD_NS = 500_000_000L
+        private const val HYSTERESIS = 2
     }
 }

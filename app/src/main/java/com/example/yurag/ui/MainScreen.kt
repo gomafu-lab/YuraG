@@ -1,5 +1,6 @@
 package com.example.yurag.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,39 +42,42 @@ fun MainScreen(
     onRecalibrate: () -> Unit,
     onResetPeaks: () -> Unit,
     onOpenSettings: () -> Unit,
-) = ScreenFrame {
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        GMeter(
-            frame,
-            thresholds,
-            fullScaleCentiG,
-            Modifier
-                .fillMaxHeight()
-                .aspectRatio(1f, matchHeightConstraintsFirst = true),
-        )
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-        ) {
+) {
+    val comfort by remember { derivedStateOf { frame().comfort } }
+    ScreenFrame(comfort.background, comfort.onBackground) {
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            GMeter(
+                frame,
+                thresholds,
+                fullScaleCentiG,
+                Modifier
+                    .fillMaxHeight()
+                    .aspectRatio(1f, matchHeightConstraintsFirst = true),
+            )
             Column(
                 Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .fillMaxHeight(),
             ) {
-                MountWarning(frame)
-                Status(frame, forwardConfirmed, hasGyroscope)
-                Total(frame)
-                Peaks(frame)
-            }
-            Row(
-                Modifier.padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                LargeButton(stringResource(R.string.recalibrate), onRecalibrate, Modifier.weight(1f))
-                LargeButton(stringResource(R.string.reset_peaks), onResetPeaks, Modifier.weight(1f))
-                LargeButton(stringResource(R.string.settings), onOpenSettings, Modifier.weight(1f))
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    MountWarning(frame)
+                    Status(comfort, forwardConfirmed, hasGyroscope)
+                    Total(frame)
+                    Peaks(frame)
+                }
+                Row(
+                    Modifier.padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    LargeButton(stringResource(R.string.recalibrate), onRecalibrate, Modifier.weight(1f))
+                    LargeButton(stringResource(R.string.reset_peaks), onResetPeaks, Modifier.weight(1f))
+                    LargeButton(stringResource(R.string.settings), onOpenSettings, Modifier.weight(1f))
+                }
             }
         }
     }
@@ -84,15 +89,20 @@ private fun MountWarning(frame: () -> MeterFrame) {
     if (shifted) {
         Text(
             stringResource(R.string.mount_shifted),
+            // 背景が何色でも読めるよう、暗い帯の上に出す
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(8.dp))
+                .padding(horizontal = 12.dp, vertical = 2.dp),
             color = Comfort.CAUTION.color,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
         )
     }
 }
 
 @Composable
-private fun Status(frame: () -> MeterFrame, forwardConfirmed: Boolean, hasGyroscope: Boolean) {
-    val comfort by remember { derivedStateOf { frame().comfort } }
+private fun Status(comfort: Comfort, forwardConfirmed: Boolean, hasGyroscope: Boolean) {
     Row(Modifier.fillMaxWidth()) {
         Text(
             stringResource(
@@ -105,8 +115,7 @@ private fun Status(frame: () -> MeterFrame, forwardConfirmed: Boolean, hasGyrosc
             Modifier
                 .weight(1f)
                 .alignByBaseline(),
-            color = comfort.color,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
         Text(
@@ -118,7 +127,6 @@ private fun Status(frame: () -> MeterFrame, forwardConfirmed: Boolean, hasGyrosc
                 },
             ),
             Modifier.alignByBaseline(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -130,7 +138,7 @@ private fun Total(frame: () -> MeterFrame) = Row {
         Modifier.alignByBaseline(),
         style = Tabular,
         fontSize = 72.sp,
-        lineHeight = 76.sp,
+        lineHeight = 64.sp,
         fontWeight = FontWeight.Bold,
     )
     Text(
@@ -148,7 +156,6 @@ private fun Peaks(frame: () -> MeterFrame) {
     Column {
         Text(
             stringResource(R.string.peaks_title),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge,
         )
         Row(Modifier.fillMaxWidth()) {

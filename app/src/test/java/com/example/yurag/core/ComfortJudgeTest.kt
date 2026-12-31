@@ -5,21 +5,37 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ComfortJudgeTest {
+    private val judge = ComfortJudge()
+    private var now = 0L
+
+    /** [g] を [ms] ミリ秒続けたあとの状態 */
+    private fun hold(g: Double, ms: Int = 600): Comfort {
+        repeat(ms / 20) {
+            now += STEP_NS
+            judge.update(g, Thresholds.DEFAULT, now)
+        }
+        return judge.state
+    }
+
     @Test fun hysteresis() {
-        val j = ComfortJudge()
-        val t = Thresholds.DEFAULT
-        assertEquals(Comfort.SMOOTH, j.update(0.19, t))
-        assertEquals(Comfort.CAUTION, j.update(0.20, t))
-        assertEquals(Comfort.CAUTION, j.update(0.19, t))
-        assertEquals(Comfort.CAUTION, j.update(0.18, t))
-        assertEquals(Comfort.SMOOTH, j.update(0.17, t))
-        assertEquals(Comfort.STRONG, j.update(0.30, t))
-        assertEquals(Comfort.STRONG, j.update(0.28, t))
-        assertEquals(Comfort.CAUTION, j.update(0.27, t))
-        assertEquals(Comfort.STRONG, j.update(0.50, t))
-        assertEquals(Comfort.CAUTION, j.update(0.19, t))
-        assertEquals(Comfort.STRONG, j.update(0.50, t))
-        assertEquals(Comfort.SMOOTH, j.update(0.0, t))
+        assertEquals(Comfort.SMOOTH, hold(0.19))
+        assertEquals(Comfort.CAUTION, hold(0.20))
+        assertEquals(Comfort.CAUTION, hold(0.19))
+        assertEquals(Comfort.CAUTION, hold(0.18))
+        assertEquals(Comfort.SMOOTH, hold(0.17))
+        assertEquals(Comfort.STRONG, hold(0.30))
+        assertEquals(Comfort.STRONG, hold(0.28))
+        assertEquals(Comfort.CAUTION, hold(0.27))
+        assertEquals(Comfort.STRONG, hold(0.50))
+        assertEquals(Comfort.SMOOTH, hold(0.0))
+    }
+
+    @Test fun risesAtOnceAndFallsAfterHold() {
+        assertEquals(Comfort.STRONG, hold(0.35, ms = 20))
+        assertEquals(Comfort.STRONG, hold(0.10, ms = 400))
+        assertEquals(Comfort.STRONG, hold(0.35, ms = 20))
+        assertEquals(Comfort.STRONG, hold(0.10, ms = 400)) // 途中で戻ったので数え直し
+        assertEquals(Comfort.SMOOTH, hold(0.10, ms = 200))
     }
 
     private fun assertValid(t: Thresholds) {

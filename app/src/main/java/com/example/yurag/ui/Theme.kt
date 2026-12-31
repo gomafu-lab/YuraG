@@ -28,6 +28,18 @@ val Comfort.color: Color
         Comfort.STRONG -> Color(0xFFFF5A52)
     }
 
+/** メイン画面全体の背景色。視界の端でも区別できるよう、明るさにも差を付ける。 */
+val Comfort.background: Color
+    get() = when (this) {
+        Comfort.SMOOTH -> Color(0xFF07592F)
+        Comfort.CAUTION -> Color(0xFFF2B600)
+        Comfort.STRONG -> Color(0xFFC4161C)
+    }
+
+/** [background] の上に置く文字と線の色 */
+val Comfort.onBackground: Color
+    get() = if (this == Comfort.CAUTION) Color(0xFF14110A) else Color.White
+
 @Composable
 fun YuraGTheme(content: @Composable () -> Unit) =
     MaterialTheme(colorScheme = Colors, content = content)

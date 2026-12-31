@@ -5,6 +5,7 @@ build/
 local.properties
 *.iml
 *.apk
+!/apk/YuraG-debug.apk
 *.aab
 *.jks
 *.keystore

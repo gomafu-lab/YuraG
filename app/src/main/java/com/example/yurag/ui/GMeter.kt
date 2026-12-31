@@ -1,11 +1,11 @@
 package com.example.yurag.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
@@ -13,7 +13,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.yurag.core.Comfort
 import com.example.yurag.core.GPoint
 import com.example.yurag.core.MeterEngine
 import com.example.yurag.core.MeterFrame
@@ -36,8 +35,8 @@ fun GMeter(
     val fullScaleG = fullScaleCentiG / 100.0
     val gridRings = MeterScale.gridRings(fullScaleCentiG)
     val measurer = rememberTextMeasurer()
-    val gridColor = MaterialTheme.colorScheme.outline
-    val labelStyle = TextStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+    val lineColor = LocalContentColor.current
+    val labelStyle = TextStyle(color = lineColor, fontSize = 12.sp)
 
     Canvas(modifier) {
         val f = frame()
@@ -55,7 +54,7 @@ fun GMeter(
 
         // 目盛り
         val thin = 1.dp.toPx()
-        val grid = gridColor.copy(alpha = 0.6f)
+        val grid = lineColor.copy(alpha = 0.45f)
         for (ring in gridRings) {
             drawCircle(grid, ringRadius(ring / 100.0), style = Stroke(thin))
         }
@@ -64,21 +63,19 @@ fun GMeter(
         drawLine(grid, center - dx, center + dx, thin)
         drawLine(grid, center - dy, center + dy, thin)
 
-        // しきい値(外周より外なら描かない)
-        for ((g, comfort) in listOf(
-            thresholds.cautionG to Comfort.CAUTION,
-            thresholds.strongG to Comfort.STRONG,
-        )) {
+        // しきい値は破線(外周より外なら描かない)
+        val dash = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 5.dp.toPx()))
+        for (g in listOf(thresholds.cautionG, thresholds.strongG)) {
             if (g < fullScaleG) {
                 drawCircle(
-                    comfort.color.copy(alpha = 0.7f), ringRadius(g),
-                    style = Stroke(1.5.dp.toPx()),
+                    lineColor, ringRadius(g),
+                    style = Stroke(2.dp.toPx(), pathEffect = dash),
                 )
             }
         }
 
         // 外周
-        drawCircle(f.comfort.color, radius, style = Stroke(rimWidth))
+        drawCircle(lineColor, radius, style = Stroke(rimWidth))
 
         // 目盛りの値。外周の値は円のすぐ外に置く
         for (ring in gridRings + fullScaleCentiG) {
@@ -93,7 +90,7 @@ fun GMeter(
         for (i in 1 until f.trail.size) {
             val age = (now - f.trail[i].timestampNs).toFloat() / MeterEngine.TRAIL_NS
             drawLine(
-                color = Color.White.copy(alpha = 0.6f * (1f - age).coerceIn(0f, 1f)),
+                color = lineColor.copy(alpha = 0.6f * (1f - age).coerceIn(0f, 1f)),
                 start = position(f.trail[i - 1].point),
                 end = position(f.trail[i].point),
                 strokeWidth = 5.dp.toPx(),
@@ -102,8 +99,7 @@ fun GMeter(
         }
 
         val dot = position(f.point)
-        drawCircle(f.comfort.color, dotRadius, dot)
-        drawCircle(Color.White, dotRadius, dot, style = Stroke(2.dp.toPx()))
+        drawCircle(lineColor, dotRadius, dot)
     }
 }
 
