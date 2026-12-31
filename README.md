@@ -3,10 +3,6 @@
 車内に固定したAndroid端末で、体が振られる向きと強さを円と点で表示するアプリです。
 仕様は [docs/SPEC.md](docs/SPEC.md) にあります。
 
-## インストール
-
-[apk/YuraG-debug.apk](apk/YuraG-debug.apk) を端末(Android 13以上)にダウンロードして開きます。デバッグ署名の最新版です。
-
 ## ビルド
 
 JDK 17以上と Android SDK(Platform 36)が必要です。Android Studio で開くか、次を実行します。
