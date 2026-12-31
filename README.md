@@ -23,3 +23,7 @@ JDK 17以上と Android SDK(Platform 36)が必要です。Android Studio で開�
 3. 走り始めると点が動く。直進の加減速が合計3秒分たまると「前方向: 確定」になる
 
 設定と調整は停車中に行ってください。走行中は画面を注視しないでください。
+
+## リリース
+
+GitHub Release への APK 格納手順は [docs/RELEASE.md](docs/RELEASE.md) を参照してください。
